@@ -737,3 +737,29 @@ class LegalPagesTest(TestCase):
     def test_unknown_slug_returns_404(self):
         response = self.client.get("/page/unknown-document-page-slug/")
         self.assertEqual(response.status_code, 404)
+
+    def test_migration_0027_replaces_old_order_header_only(self):
+        from importlib import import_module
+
+        from django.apps import apps
+
+        from apps.content.models import Page
+
+        migration_0027 = import_module(
+            "apps.content.migrations.0027_update_statute_and_regulations_pages"
+        )
+        Page.objects.filter(slug="statute").update(
+            body="<p><small>Приложение № 1<br>к приказу МФТИ<br>"
+                 "от «___» ________ 2026 г. № ________</small></p><p>Старый текст</p>",
+        )
+        Page.objects.filter(slug="regulations").update(body="<p>Правлено в админке</p>")
+
+        migration_0027.forwards(apps, None)
+
+        statute = Page.objects.get(slug="statute")
+        self.assertNotIn("от «___» ________ 2026 г. № ________", statute.body)
+        self.assertIn("ПОЛОЖЕНИЕ ОБ ОЛИМПИАДЕ", statute.body)
+        self.assertEqual(
+            Page.objects.get(slug="regulations").body,
+            "<p>Правлено в админке</p>",
+        )

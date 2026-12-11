@@ -20,6 +20,9 @@
     {% endif %}
   {% else %}
     <p class="lead">Приём решений до {{ stage.ends_at|date:"d.m.Y H:i" }} (МСК).</p>
+    <p>Обращаем Ваше внимание, что <b>решения задач от нейросетей запрещены</b> и будут оценены <b>нулём баллов</b>
+      (пункт 5.4 <a href="{% url 'content:page' 'regulations' %}">Регламента о проведении Олимпиады</a>).</p>
+    <br>
   {% endif %}
   {% if offline_twin %}
     <p class="note">
